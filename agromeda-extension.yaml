@@ -1,0 +1,59 @@
+schema_version: "1.0"
+name: huella-hidrica
+version: 1.0.0
+publisher: agromeda
+display_name:
+  es: Huella Hídrica
+  en: Water Footprint
+description:
+  es: Calcula huella hídrica (verde + azul + gris) por cultivo según metodología Hoekstra/IFC.
+  en: Compute water footprint (green + blue + grey) per crop using Hoekstra/IFC methodology.
+license: Proprietary
+repository_url: https://github.com/Agromeda/extensions-official-huella-hidrica
+categories: [reporting, irrigation]
+min_app_version: "2.0.0"
+target_size_kb_max: 1024
+permissions:
+  - read:active_parcel
+  - read:weather
+  - read:milpa_history
+  - write:activity_log
+  - ai_edit:invoke
+  - ai_chat:context
+  - storage:local
+pricing:
+  model: freemium
+  tier_required: Free
+contributes:
+  sidebar_entries:
+    - id: water_main
+      label: { es: Huella Hídrica, en: Water Footprint }
+      icon: water_drop_outlined
+      route: /huella-hidrica
+      order: 230
+  screens:
+    - id: water_home
+      route: /huella-hidrica
+      runtime: declarative
+      entry: ui/home.yaml
+  milpa_topics:
+    - knowledge/metodologia-hoekstra.milpa-pack.yaml
+    - knowledge/reduccion-huella-azul.milpa-pack.yaml
+  calculators:
+    - id: water_footprint_v1
+      runtime: wasm
+      entry: wasm/water_footprint.wasm
+      inputs:
+        - { name: crop_type, type: string }
+        - { name: yield_t_ha, type: number }
+        - { name: et_total_mm, type: number }
+        - { name: rainfall_effective_mm, type: number }
+        - { name: irrigation_applied_mm, type: number }
+        - { name: irrigation_efficiency, type: number }
+        - { name: n_applied_kg_ha, type: number }
+        - { name: max_n_concentration_mg_l, type: number }
+      outputs:
+        - { name: green_m3_per_ton, type: number }
+        - { name: blue_m3_per_ton, type: number }
+        - { name: grey_m3_per_ton, type: number }
+        - { name: total_m3_per_ton, type: number }
